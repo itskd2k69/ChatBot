@@ -1,0 +1,6 @@
+.env
+chatbot.log
+chroma_db/
+logs/
+__pycache__/
+.venv/
