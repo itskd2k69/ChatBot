@@ -14,7 +14,8 @@ MMR_FETCH_K = 10
 MMR_LAMBDA = 0.5
 
 # Memory
-MEMORY_WINDOW = 5  # Number of past conversation turns to keep
+MEMORY_WINDOW = 6           # Last 6 raw messages always fed to LLM
+SUMMARY_THRESHOLD = 10      # Summarize every 10 messages
 
 # Web Search
 WEB_SEARCH_RESULTS = 3
@@ -22,4 +23,4 @@ WEB_SEARCH_RESULTS = 3
 # Models
 GROQ_MODEL = "llama-3.1-8b-instant"
 MISTRAL_MODEL = "mistral-small-2506"
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_MODEL = "embed-english-v3.0"

@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from core.pipeline import RAGPipeline
 from ingest.pdf_ingestor import ingest_pdf
 from config import CHROMA_DIR
+from core.vectorstore import is_valid_vectorstore, delete_vectorstore
 
 import asyncio
 import sys
@@ -48,42 +49,51 @@ if "messages" not in st.session_state:
 # ── Sidebar — PDF Upload ───────────────────────────────────────────────────────
 with st.sidebar:
     st.header("📄 Document Upload")
-    st.write("Upload a PDF to enable document Q&A")
 
     uploaded_file = st.file_uploader("Choose a PDF", type="pdf")
 
     if uploaded_file:
         if st.button("📥 Ingest Document", use_container_width=True):
-            with st.spinner("Processing PDF..."):
-                success, message = ingest_pdf(uploaded_file)
+            with st.spinner("Processing PDF... (embedding may take 15-30s)"):
+                success, message = ingest_pdf(uploaded_file, pipeline=st.session_state.pipeline)
 
             if success:
                 st.success(message)
-                # Reload vectorstore in pipeline after ingestion
                 st.session_state.pipeline.reload_vectorstore()
+                logger.info(f"PDF ingested: {uploaded_file.name}")
             else:
                 st.error(message)
+                logger.error(f"Ingestion failed: {message}")
 
     st.divider()
 
-    from core.vectorstore import is_valid_vectorstore
-
+    # DB status
     if is_valid_vectorstore():
         st.success("✅ Document DB loaded")
+
+        # Manual delete button
+        if st.button("🗑️ Remove Document DB", use_container_width=True):
+            delete_vectorstore(pipeline=st.session_state.pipeline)
+            st.warning("Document DB removed.")
+            logger.info("Vector store manually deleted by user.")
+            st.rerun()
     else:
-        st.warning("⚠️ No document DB yet — upload a PDF first")
+        st.warning("⚠️ No document DB — upload a PDF first")
 
     st.divider()
 
     # Intent legend
     st.markdown("**Intent badges:**")
-    st.markdown("📄 `document` — answered from your PDF")
-    st.markdown("🌐 `web` — answered from web search")
-    st.markdown("🧠 `general` — answered from model knowledge")
+    st.markdown("📄 `document` — from your PDF")
+    st.markdown("🌐 `web` — from Tavily web search")
+    st.markdown("🧠 `general` — from model knowledge")
 
-    if st.button("🗑️ Clear Chat History", use_container_width=True):
+    st.divider()
+
+    if st.button("🧹 Clear Chat History", use_container_width=True):
         st.session_state.messages = []
         st.session_state.pipeline.memory.clear()
+        logger.info("Chat history cleared by user.")
         st.rerun()
 
 # ── Chat display ───────────────────────────────────────────────────────────────

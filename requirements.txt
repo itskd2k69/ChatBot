@@ -4,9 +4,11 @@ langchain-mistralai
 langchain-groq
 langchain-cohere
 langchain-chroma
+langchain-tavily
 chromadb
 cohere
 pypdf
 ddgs
+tavily-python
 streamlit
 python-dotenv
